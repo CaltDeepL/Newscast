@@ -1,0 +1,49 @@
+name: CI
+
+# プルリクエストごとに、手元の pre-commit と同じ検査を実行する。
+# pull_request_target は使わない（フォークからの PR にシークレットを渡さないため）。
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 外部アクションはコミットのハッシュで固定する（コメントは対応するタグ）
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+
+      - name: 依存を入れる（ロックファイルのとおりに）
+        run: uv sync --locked
+
+      - name: Ruff（Lint）
+        run: uv run ruff check .
+
+      - name: Ruff（整形）
+        run: uv run ruff format --check .
+
+      - name: mypy（strict）
+        run: uv run mypy src
+
+      - name: import-linter（依存方向）
+        run: uv run lint-imports
+
+      - name: pytest
+        run: uv run pytest
+
+      - name: gitleaks（全履歴のシークレット検出）
+        run: |
+          go install github.com/gitleaks/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" git --redact --verbose

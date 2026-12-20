@@ -1,0 +1,108 @@
+[project]
+name = "newscast"
+version = "0.1.0"
+description = "パーソナルニュース音声（自分専用のバッチシステム）"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C90", "SIM", "RUF"]
+# 日本語の文書・コメントで全角の括弧や句読点を使うため、紛らわしい文字の警告は外す
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.importlinter]
+root_package = "newscast"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "各コンテキストは domain → application → infrastructure の順にしか依存しない"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]
+containers = [
+    "newscast.collection",
+    "newscast.curation",
+    "newscast.scripting",
+    "newscast.synthesis",
+    "newscast.publishing",
+    "newscast.ops",
+]
+
+[[tool.importlinter.contracts]]
+name = "コンテキスト同士は shared を通じてしか参照しない"
+type = "independence"
+modules = [
+    "newscast.collection",
+    "newscast.curation",
+    "newscast.scripting",
+    "newscast.synthesis",
+    "newscast.publishing",
+    "newscast.ops",
+]
+
+[[tool.importlinter.contracts]]
+name = "shared は他のコンテキストを参照しない"
+type = "forbidden"
+source_modules = ["newscast.shared"]
+forbidden_modules = [
+    "newscast.collection",
+    "newscast.curation",
+    "newscast.scripting",
+    "newscast.synthesis",
+    "newscast.publishing",
+    "newscast.ops",
+    "newscast.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "domain は外部ライブラリに依存しない（標準ライブラリと pydantic のみ）"
+type = "forbidden"
+source_modules = [
+    "newscast.collection.domain",
+    "newscast.curation.domain",
+    "newscast.scripting.domain",
+    "newscast.synthesis.domain",
+    "newscast.publishing.domain",
+    "newscast.ops.domain",
+]
+forbidden_modules = [
+    "feedparser",
+    "httpx",
+    "anthropic",
+    "google",
+    "pydub",
+    "mutagen",
+    "boto3",
+    "tenacity",
+    "rapidfuzz",
+    "yaml",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
