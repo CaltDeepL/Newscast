@@ -1,0 +1,22 @@
+# 秘密情報（キーはここに置き、コミットしない。サンプルは可）
+.env
+.env.*
+!.env.example
+
+# 実行ごとの作業ファイル（articles.json などは R2 にだけ置く）
+runs/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# OS・エディタ
+.DS_Store
+.idea/
