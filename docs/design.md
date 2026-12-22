@@ -1,8 +1,8 @@
 # パーソナルニュース音声 設計書
 
-2026年12月20日 · @JIS
+作成日：2026-12-20（最終更新：2026-12-22） · 作成者：JIS
 
-要件定義書（Doc）の要件を、実装できる形に落とし込む。
+[要件定義書](requirements-spec.md)の要件を、実装できる形に落とし込む。
 
 ## 設計方針
 
@@ -78,7 +78,7 @@ news-podcast/
 │   ├── ci.yml                 # プルリクエストごとの検査
 │   └── daily.yml              # 毎朝の実行（手動実行も可）
 ├── config/
-│   ├── sources.yaml           # 情報源13件
+│   ├── sources.yaml           # 情報源（最大16件）と除外ドメイン
 │   ├── lineup.yaml            # コーナー、時間、トピック数、スコアの重み
 │   ├── models.yaml            # 段ごとのモデル、トークン上限、月額上限
 │   └── pronunciation.yaml     # 読み方辞書
@@ -88,7 +88,7 @@ news-podcast/
 │   ├── collection/            # 収集
 │   │   ├── domain/
 │   │   ├── application/
-│   │   └── infrastructure/    # RSS、HN、Guardian のアダプター
+│   │   └── infrastructure/    # RSS、HN のアダプター
 │   ├── curation/              # 編成（コア）
 │   ├── scripting/             # 台本（コア）
 │   ├── synthesis/             # 音声化
@@ -109,9 +109,9 @@ news-podcast/
 
 | コンテキスト | ドメインモデル | 業務ルール（ドメインに置く） | ポート | アダプター |
 | --- | --- | --- | --- | --- |
-| 収集 | Source（情報源）、Article（記事） | 直近24時間の記事だけを通す。本文は持たず、要旨は一定の文字数で切る | ArticleFetcher | RssFetcher、HackerNewsFetcher、GuardianFetcher |
-| 編成（コア） | Topic（話題）、AttentionScore（注目度）、Corner（コーナー）、Lineup（編成結果） | 情報源内の順位で指標をそろえる。複数の情報源に載った話題と公式発表は加点。既出は除外。コーナーごとの枠を守り、枠が余ったら他のコーナーに回さず空ける | TopicClusterer、AiredTopicRepository | ClaudeClusterer、R2AiredTopicRepository |
-| 台本（コア） | Script（台本）、Segment（コーナーの台本）、CharBudget（文字数予算）、ShowNotes（詳細テキスト） | コーナーの時間から文字数予算を決める（1分≒300字）。予算を±10%超えたら作り直す。全トピックに出典URLがあること | ScriptWriter | ClaudeScriptWriter（出力は JSON スキーマで受け取り、pydantic で検証） |
+| 収集 | Source（情報源）、Article（記事） | 直近24時間の記事だけを通す。本文は持たず、要旨は一定の文字数で切る | ArticleFetcher | RssFetcher、HackerNewsFetcher |
+| 編成（コア） | Topic（話題）、AttentionScore（注目度）、Corner（コーナー）、Lineup（編成結果） | 情報源内の順位で指標をそろえる。複数の情報源に載った話題と公式発表は加点（同じ運営元のフィードは1つと数える）。既出は除外。コーナーごとの枠を守り、枠が余ったら他のコーナーに回さず空ける | TopicClusterer、AiredTopicRepository | ClaudeClusterer、R2AiredTopicRepository |
+| 台本（コア） | Script（台本）、Segment（コーナーの台本）、CharBudget（文字数予算）、ShowNotes（詳細テキスト） | コーナーの時間から文字数予算を決める（1分≒300字）。予算を±10%超えたら作り直す。全トピックに出典URLがあること。見出ししかない記事は1〜2文で触れるだけにし、見出しにない内容を書かないこと | ScriptWriter | ClaudeScriptWriter（出力は JSON スキーマで受け取り、pydantic で検証） |
 | 音声化 | AudioSegment、Chapter | — | SpeechSynthesizer、AudioAssembler | GoogleTtsSynthesizer、PydubAssembler（mutagen で CHAP を書く） |
 | 配信 | Episode、Feed | 30日より古いエピソードを外す | ObjectStorage、FeedRenderer | R2Storage、PodcastRssRenderer |
 | 運用 | RunLog、CostRecord、Budget | 月の累計が上限の80%で警告、次の実行で超える見込みなら止める | Notifier、RunLogRepository | GmailNotifier、R2RunLogRepository |
@@ -133,8 +133,8 @@ news-podcast/
 6:00 JST に開始し、6:30 頃に配信を終える想定。GitHub Actions の定期実行は UTC で書くため、cron は `0 21 * * *`（前日 21:00 UTC）にする。
 
 1. **6:00 起動**：daily.yml が起動し、シークレットを環境変数として渡す。最初に今月の累計コストを確認し、上限を超える見込みならここで止めて通知する
-2. **収集（約2分）**：13件を並行で取得し、articles.json を書く。失敗した情報源は run.json に記録
-3. **編成（約1分）**：コードで重複を消して注目度を計算 → 上位約80件を Haiku で話題ごとにまとめる → 既出を除いてコーナーごとに選ぶ → lineup.json
+2. **収集（約2分）**：有効な情報源（最大16件）を並行で取得し、除外ドメインの記事を捨てて articles.json を書く。失敗した情報源は run.json に記録
+3. **編成（約1分）**：コードで重複を消して注目度を計算 → 上位約80件を Haiku で話題ごとにまとめ、コーナーを決める → 既出を除いてコーナーごとに選ぶ → lineup.json
 4. **台本（約5分）**：コーナーごとに Claude API を呼ぶ（並行）。文字数予算と出典の検査を通らなければそのコーナーだけ作り直す → script.json、notes.md
 5. **音声化（約10分）**：コーナーごとに TTS を呼ぶ。長いコーナーは文の区切りで分割する → 結合 → CHAP を書き込む → episode.mp3
 6. **配信（約1分）**：mp3 と notes を R2 に置く → 既出トピックの履歴を更新 → 最後に feed.xml を書き換える
@@ -188,7 +188,7 @@ news-podcast/
 | CLAUDE.md | リポジトリ直下 | プロジェクトの目的、ユビキタス言語の用語集、層の依存ルール、テストの書き方、禁止事項（本物のAPIをテストで呼ばない、.env を読まない、パッケージを勝手に足さない）、完了の定義（下の検査がすべて通る） |
 | Ruff | pyproject.toml | Lint と整形。複雑度の上限（C901、10） |
 | mypy（strict） | pyproject.toml | 型チェック |
-| import-linter | pyproject.toml | 契約：(1) 各コンテキストで 依存の向きは infrastructure → application → domain だけを許す (2) コンテキスト同士は shared を通じてしか参照しない |
+| import-linter | pyproject.toml | 契約：(1) 各コンテキストで依存の向きは infrastructure → application → domain だけを許す (2) コンテキスト同士は shared を通じてしか参照しない |
 | pytest | tests/ | 単体テスト、承認フィクスチャ（固定の articles.json を入力し、承認済みの lineup.json と比べる）。外部サービスは tests/fakes の偽物を使う |
 | シークレット検出 | .pre-commit-config.yaml | gitleaks |
 | pre-commit | .pre-commit-config.yaml | コミット前に上の検査をすべて実行する |
@@ -233,10 +233,10 @@ news-podcast/
 | ID | タイトル | 作業 | 受入条件 | 依存 |
 | --- | --- | --- | --- | --- |
 | P1-1 | 段の間で受け渡すデータ型を定義する | shared に Article、Lineup、Script、ShowNotes、RunLog を作る | JSON に書いて読み戻すと同じ値になる。必須項目が欠けたデータは拒否される。Article に本文の項目がない | P0-2 |
-| P1-2 | RSS 3件から記事を集める | ArticleFetcher と RssFetcher、sources.yaml | 24時間より古い記事が入らない。1件が失敗しても残り2件で articles.json ができ、失敗が記録される | P1-1 |
+| P1-2 | RSS 6件から記事を集める | ArticleFetcher と RssFetcher、sources.yaml | 使う6件は、はてブ テクノロジー、Zenn トレンド、ビジネス+IT 最新ニュース、はてブ 政治と経済、FinTech Journal、欧州委員会。除外ドメインの記事が入らない。24時間より古い記事が入らない。1件が失敗しても残り5件で articles.json ができ、失敗が記録される | P1-1 |
 | P1-3 | 注目度を計算し、コーナーごとに選ぶ | AttentionScore、配分枠、コードでの重複除去、lineup.yaml | 固定の articles.json から、承認済みの lineup.json と同じ結果が出る。どのコーナーも枠を超えない | P1-1 |
-| P1-4 | 同じ話題を Haiku でまとめる | TopicClusterer と ClaudeClusterer | 日本語と英語の同じ話題が1つにまとまる。入力にない記事IDが返ったらエラーになる。使ったトークン数が記録される | P1-3 |
-| P1-5 | 台本と詳細テキストを生成する | CharBudget、ScriptWriter、出力の検証と作り直し | 各コーナーが文字数予算の±10%に収まる。全トピックに出典URLがある。指示文を埋め込んだ記事を渡しても、その指示に従わない | P1-4 |
+| P1-4 | 同じ話題を Haiku でまとめる | TopicClusterer と ClaudeClusterer | 日本語と英語の同じ話題が1つにまとまる。どの話題にもコーナーが1つ決まる。入力にない記事IDが返ったらエラーになる。使ったトークン数が記録される | P1-3 |
+| P1-5 | 台本と詳細テキストを生成する | CharBudget、ScriptWriter、出力の検証と作り直し | 各コーナーが文字数予算の±10%に収まる。全トピックに出典URLがある。見出ししかない記事は1〜2文で、見出しにない内容が入らない。指示文を埋め込んだ記事を渡しても、その指示に従わない | P1-4 |
 | P1-6 | 台本を音声にする | SpeechSynthesizer、文の区切りでの分割、mp3 の結合、声の試聴と選定 | 分割した文をつなぐと元の台本と一致する。mp3 が30分±3分になる | P1-5 |
 | P1-7 | CLI で全段を通し、費用と時間を実測する | cli.py、段を指定した再実行、run.json | 1つのコマンドで mp3 と詳細テキストができる。途中の段から再実行できる。実測したトークン数と時間で設計書の見積もりを置き換える | P1-2、P1-6 |
 
@@ -260,7 +260,7 @@ news-podcast/
 
 | ID | タイトル | 作業 | 受入条件 | 依存 |
 | --- | --- | --- | --- | --- |
-| P4-1 | 情報源を13件に増やし、既出を除く | HN と Guardian の取得、残りの RSS、AiredTopicRepository | 13件すべてから取得できる。14日以内に扱った話題が、続報を除いて選ばれない | P3-1 |
+| P4-1 | 情報源を最大16件に増やし、既出を除く | HN の取得、残りの RSS、AiredTopicRepository | 規約を確認できた情報源だけが有効になり、そのすべてから取得できる。同じ運営元のフィードに載っただけでは加点されない。VOA は著者が VOA News の記事だけが入る。14日以内に扱った話題が、続報を除いて選ばれない | P3-1 |
 | P4-2 | 読み方と編成の質を上げる | 読み方辞書、スコアの重みの調整、編成ロジックのミューテーションテスト | 登録した語が正しく読まれる。1週間聴いて出た気づきが Issue になっている | P4-1 |
 
 ### Issue の書き方
@@ -305,7 +305,7 @@ news-podcast/
 | フェーズ | 最初に作る Issue |
 | --- | --- |
 | 0. ハーネス | リポジトリ作成、uv と各検査ツール、CLAUDE.md、pre-commit、CI、Hook、code-reviewer |
-| 1. MVP | shared のデータ型 → 収集（RSS 3件だけ）→ 編成（重み付きスコア）→ 台本 → 音声化。手元で mp3 を聴く |
+| 1. MVP | shared のデータ型 → 収集（RSS 6件だけ）→ 編成（重み付きスコア）→ 台本 → 音声化。手元で mp3 を聴く |
 | 2. 配信 | R2 への保存、フィード生成、チャプター。AntennaPod で購読 |
 | 3. 自動化 | daily.yml、遅延チェック、コスト上限、Gmail 通知 |
-| 4. 改善 | 情報源を13件に拡充、既出の除外、読み方辞書、ミューテーションテスト |
+| 4. 改善 | 情報源を最大16件に拡充、既出の除外、読み方辞書、ミューテーションテスト |
