@@ -7,15 +7,16 @@
 ## 現在の状態
 
 - フェーズ 0（ハーネス）完了：[Task #1](https://github.com/CaltDeepL/Newscast/issues/1)（2026-12-20）
-- 次：フェーズ 1（MVP）。最初の Issue は shared のデータ型
-- 動くもの：検査の仕組み（Lint・型・テスト・依存方向・シークレット検出）と CI だけ。ニュースの収集や音声化はまだ
+- フェーズ 1（MVP）進行中：収集（RSS 3 件）完了：[Task #2](https://github.com/CaltDeepL/Newscast/issues/6)（2026-12-22）
+- 次：編成（curation）。入力は `articles.json`（`list[Article]`）
+- 動くもの：検査の仕組みと CI、収集。`uv run newscast run --from collection --date YYYY-MM-DD` で、はてブ・Zenn・Publickey の直近 24 時間の記事を `runs/<日付>/articles.json` に書く。編成以降と音声化はまだ
 
 ## ロードマップ
 
 | フェーズ | 内容 | 完了の目安 | 状態 |
 | --- | --- | --- | --- |
 | 0. ハーネス | リポジトリ、uv と検査ツール、pre-commit、CI、Hook、code-reviewer | 検査がすべて通り、CI が動く | 完了 |
-| 1. MVP | 収集（RSS 3 件）→ 編成 → 台本 → 音声化 | 手元で 30 分の mp3 を聴ける | 未着手 |
+| 1. MVP | 収集（RSS 3 件）→ 編成 → 台本 → 音声化 | 手元で 30 分の mp3 を聴ける | 進行中（収集まで完了） |
 | 2. 配信 | R2 への保存、フィード生成、チャプター | Android アプリで購読して再生できる | 未着手 |
 | 3. 自動化 | GitHub Actions で毎朝実行、失敗通知、コスト上限 | 1 週間、毎朝 8 時までに届く | 未着手 |
 | 4. 改善 | 情報源を 13 件に拡充、既出の除外、読み方辞書 | 「毎日聴きたい」と思える品質 | 未着手 |
