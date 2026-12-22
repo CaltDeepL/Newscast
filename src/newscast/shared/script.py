@@ -8,8 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 class Segment(BaseModel):
     """コーナー 1 つ分の台本。
 
-    コーナーの識別子は Lineup では id・name だが、ここでは Segment 単独で読んでも
-    何の id か分かるよう corner_id・corner_name とする（統一は別 Issue で検討）。
+    Segment はコーナーそのものではなく、コーナーに属する台本なので、コーナーを
+    参照する名前（corner_id・corner_name）を使う。コーナー自身を表す型
+    （LineupCorner・ShowNotesCorner）は id・name を使う。
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")

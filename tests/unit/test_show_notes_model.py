@@ -19,8 +19,8 @@ def topic(**overrides: object) -> ShowNotesTopic:
 
 def corner(corner_id: str = "ai-dev", **overrides: object) -> ShowNotesCorner:
     base: dict[str, object] = {
-        "corner_id": corner_id,
-        "corner_name": "AI・開発",
+        "id": corner_id,
+        "name": "AI・開発",
         "topics": [topic()],
     }
     return ShowNotesCorner.model_validate(base | overrides)
@@ -54,7 +54,7 @@ def test_empty_topic_text_is_rejected(field: str) -> None:
         topic(**{field: ""})
 
 
-@pytest.mark.parametrize("field", ["corner_id", "corner_name"])
+@pytest.mark.parametrize("field", ["id", "name"])
 def test_empty_corner_fields_are_rejected(field: str) -> None:
     """空の corner id と corner name は拒否する"""
     with pytest.raises(ValidationError):
@@ -85,3 +85,11 @@ def test_show_notes_is_frozen() -> None:
     notes = ShowNotes(corners=[corner()])
     with pytest.raises(ValidationError):
         notes.corners = []  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("field", ["corner_id", "corner_name"])
+def test_reference_style_names_are_not_accepted_on_a_corner_type(field: str) -> None:
+    """コーナー自身の型は id と name を使う。参照用の corner id・corner name は受け付けない"""
+    data: dict[str, object] = {"id": "ai-dev", "name": "AI・開発", "topics": [], field: "x"}
+    with pytest.raises(ValidationError):
+        ShowNotesCorner.model_validate(data)

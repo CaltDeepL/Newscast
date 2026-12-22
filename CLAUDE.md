@@ -63,6 +63,7 @@ cli.py        各段のユースケースを順に呼ぶだけ
 - **domain は外部ライブラリ・外部サービスに依存しない**（標準ライブラリと pydantic のみ可）。
 - 外部サービスは `domain/` か `application/` に置いた Protocol（ポート）越しに使い、実装（アダプター）は `infrastructure/` に置く。
 - **コンテキスト同士は `shared/` の型を通じてしか参照しない**。他のコンテキストの内部クラスを import しない。
+- `shared/` の型でコーナーを指す項目名：コーナー自身を表す型（`LineupCorner`、`ShowNotesCorner`）は `id`・`name`、コーナーを参照する型（`Segment`）は `corner_id`・`corner_name`（理由は Issue #30）。
 - 段の間の受け渡しはファイル（articles.json → lineup.json → script.json / notes.md → episode.mp3）。各段は単独で再実行できること。
 - 業務ルール（注目度の計算、配分枠、既出の除外、文字数予算、出典の必須化）は domain に書く。
 - 情報源・配分・重み・モデル・上限額は `config/*.yaml` に置き、コードに直接書かない。

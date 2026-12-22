@@ -55,8 +55,8 @@ def sample_show_notes() -> dict[str, Any]:
     return {
         "corners": [
             {
-                "corner_id": "ai-dev",
-                "corner_name": "AI・開発",
+                "id": "ai-dev",
+                "name": "AI・開発",
                 "topics": [
                     {
                         "title": "話題",
@@ -131,8 +131,8 @@ CASES: list[tuple[type[BaseModel], Callable[[], dict[str, Any]], list[list[str |
         sample_show_notes,
         [
             ["corners"],
-            ["corners", 0, "corner_id"],
-            ["corners", 0, "corner_name"],
+            ["corners", 0, "id"],
+            ["corners", 0, "name"],
             ["corners", 0, "topics"],
             ["corners", 0, "topics", 0, "title"],
             ["corners", 0, "topics", 0, "summary"],
