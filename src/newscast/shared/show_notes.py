@@ -38,13 +38,13 @@ class ShowNotesTopic(BaseModel):
 class ShowNotesCorner(BaseModel):
     """コーナー 1 つ分の詳細テキスト。
 
-    corner_id・corner_name の名前は Script.Segment と同じ（Lineup の id・name に対応）。
+    コーナー自身を表す型なので、LineupCorner と同じく id・name を使う。
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    corner_id: str = Field(min_length=1)
-    corner_name: str = Field(min_length=1)
+    id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
     topics: list[ShowNotesTopic]
 
 
@@ -57,7 +57,7 @@ class ShowNotes(BaseModel):
 
     @model_validator(mode="after")
     def _corner_ids_are_unique(self) -> ShowNotes:
-        ids = [c.corner_id for c in self.corners]
+        ids = [c.id for c in self.corners]
         if len(ids) != len(set(ids)):
-            raise ValueError("コーナーの corner_id が重複している")
+            raise ValueError("コーナーの id が重複している")
         return self
