@@ -71,3 +71,17 @@ def test_unknown_field_is_rejected() -> None:
     """未知の項目は拒否する"""
     with pytest.raises(ValidationError):
         topic(body="本文")
+
+
+@pytest.mark.parametrize("summary", [" ", "\n", "　", " \t\n"])
+def test_whitespace_only_summary_is_rejected(summary: str) -> None:
+    """空白だけの要約は拒否する"""
+    with pytest.raises(ValidationError):
+        topic(summary=summary)
+
+
+def test_show_notes_is_frozen() -> None:
+    """変更できない"""
+    notes = ShowNotes(corners=[corner()])
+    with pytest.raises(ValidationError):
+        notes.corners = []  # type: ignore[misc]

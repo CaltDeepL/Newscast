@@ -73,3 +73,48 @@ def test_unknown_field_is_rejected() -> None:
     """未知の項目は拒否する（URL やパスを入れる口を作らない）"""
     with pytest.raises(ValidationError):
         stage_log(feed_url="https://example.test/feed")
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "https://example.test/feed",
+        "Timeout while fetching https://example.test",
+        "/Users/someone/secret",
+        "user@example.test",
+        "has space",
+        "",
+    ],
+)
+def test_error_kind_rejects_free_text(value: str) -> None:
+    """error kind に URL・パス・メールアドレス・文章を入れられない"""
+    with pytest.raises(ValidationError):
+        stage_log(error_kind=value)
+
+
+@pytest.mark.parametrize("value", ["timeout", "validation", "http_500", "rate-limit"])
+def test_error_kind_accepts_short_identifiers(value: str) -> None:
+    """短い識別子の error kind は通る"""
+    assert stage_log(error_kind=value).error_kind == value
+
+
+@pytest.mark.parametrize(
+    "value", ["https://example.test/feed", "user@example.test", "has space", ""]
+)
+def test_failed_source_ids_reject_free_text(value: str) -> None:
+    """失敗した情報源は id だけで、URL やメールアドレスを入れられない"""
+    with pytest.raises(ValidationError):
+        stage_log(failed_source_ids=["hatena-it", value])
+
+
+def test_failed_source_ids_accept_source_ids() -> None:
+    """情報源の id は通る"""
+    log = stage_log(failed_source_ids=["hatena-it", "zenn-trend", "publickey"])
+    assert log.failed_source_ids == ["hatena-it", "zenn-trend", "publickey"]
+
+
+def test_run_log_is_frozen() -> None:
+    """変更できない"""
+    run_log = RunLog(run_date=date(2026, 12, 22), stages=[stage_log()])
+    with pytest.raises(ValidationError):
+        run_log.stages = []  # type: ignore[misc]

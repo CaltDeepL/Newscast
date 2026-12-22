@@ -47,3 +47,15 @@ def test_script_is_frozen() -> None:
     script = Script(segments=[segment()])
     with pytest.raises(ValidationError):
         script.segments = []  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("text", [" ", "\n", "　", " \t\n"])
+def test_whitespace_only_text_is_rejected(text: str) -> None:
+    """空白だけの原稿は拒否する"""
+    with pytest.raises(ValidationError):
+        segment(text=text)
+
+
+def test_text_is_kept_as_given() -> None:
+    """前後に空白のある原稿は、そのまま保つ（勝手に削らない）"""
+    assert segment(text=" 原稿 \n").text == " 原稿 \n"

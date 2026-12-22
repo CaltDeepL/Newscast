@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from newscast.shared.article import validate_http_url
 
@@ -20,9 +27,19 @@ class ShowNotesTopic(BaseModel):
     summary: str = Field(min_length=1)
     source_urls: list[HttpUrl] = Field(min_length=1, description="出典。1 件以上必須")
 
+    @field_validator("summary")
+    @classmethod
+    def _summary_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("要約が空白だけになっている")
+        return value
+
 
 class ShowNotesCorner(BaseModel):
-    """コーナー 1 つ分の詳細テキスト。"""
+    """コーナー 1 つ分の詳細テキスト。
+
+    corner_id・corner_name の名前は Script.Segment と同じ（Lineup の id・name に対応）。
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 

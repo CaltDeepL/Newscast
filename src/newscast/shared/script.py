@@ -2,17 +2,28 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Segment(BaseModel):
-    """コーナー 1 つ分の台本。"""
+    """コーナー 1 つ分の台本。
+
+    コーナーの識別子は Lineup では id・name だが、ここでは Segment 単独で読んでも
+    何の id か分かるよう corner_id・corner_name とする（統一は別 Issue で検討）。
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     corner_id: str = Field(min_length=1)
     corner_name: str = Field(min_length=1)
     text: str = Field(min_length=1, description="読み上げ原稿")
+
+    @field_validator("text")
+    @classmethod
+    def _text_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("原稿が空白だけになっている")
+        return value
 
 
 class Script(BaseModel):
