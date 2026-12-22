@@ -1,6 +1,6 @@
 # パーソナルニュース音声 要求定義書
 
-2026年12月17日 · @JIS
+作成日：2026-12-17（最終更新：2026-12-22） · 作成者：JIS
 
 ## 概要・目的
 
@@ -150,7 +150,7 @@
 | 再生 | AntennaPod 等のAndroidポッドキャストアプリ | チャプター表示に対応するアプリを選ぶ |
 | 通知 | Gmail（SMTP、アプリパスワード） | 失敗時・遅延時のみ |
 
-前提：各情報源のRSS・APIが個人利用の範囲で使えること。有料メディア（日経・Bloomberg等）は見出しと公開部分のみを使う。
+前提：各情報源のRSS・APIが個人利用の範囲で使えること。規約を確認できない媒体は使わない。
 
 ## 開発手法
 
@@ -185,39 +185,56 @@
 | コーナー | 時間 | トピック数 | 主な内容 |
 | --- | --- | --- | --- |
 | オープニング | 1分 | — | 今日の主要ヘッドライン3本 |
-| AI・開発 | 8分 | 5 | 新モデル、開発ツール、言語・フレームワークの動向 |
+| AI・開発 | 10分 | 6 | 新モデル、開発ツール、言語・フレームワークの動向 |
 | IT | 6分 | 4 | IT企業、セキュリティ、クラウド、ガジェット |
 | 経済・ビジネス | 5分 | 3 | 国内経済指標、企業決算、業界の動き |
 | 金融 | 4分 | 3 | 金利、為替、株式市場、NISAなど個人投資に関わる制度 |
-| 海外 | 5分 | 3 | 国際経済、各国の政策、海外の大手企業 |
+| 海外 | 3分 | 最大2 | 国際経済、各国の政策、海外の大手企業 |
 | まとめ | 1分 | — | 今日のポイントの振り返り |
 
 ### 情報源の候補
 
-2026-12-17 時点で18件を確認した。利用可13件、除外5件。個人利用の範囲で使い、記事本文は保存しない。
+候補は16件、除外は11件。候補のうち、利用規約まで読んで禁止事項が見当たらなかったのは12件で、残り4件は規約を確認するまで使わない（2026-12-22 時点）。「利用可」は規約を読んだうえでの判断で、AIでの要約を明示的に認めた規約は1件もなかった。はてブのフィードに混ざる朝日新聞・BBC・The Guardian・日経・NHK・NewsPicks の記事も、ドメインで除外する。自分だけで使い、記事本文は保存しない。
 
 | コーナー | 情報源 | 取得方法 | 注目度の指標 | 利用可否 | 備考 |
 | --- | --- | --- | --- | --- | --- |
-| AI・開発 | Hacker News | 公式API（キー不要） | ポイント数、コメント数 | 利用可 |  |
-| AI・開発 | はてなブックマーク テクノロジー人気エントリー  | RSS | ブックマーク数（RSSに含まれる） | 利用可 |  |
-| AI・開発 | Zenn トレンド | 公式RSS | 掲載順 | 利用可 |  |
-| AI・開発 | TechCrunch AI、The Verge AI | RSS | HNでの言及数 | 利用可 |  |
+| AI・開発 | Hacker News | 公式API（キー不要） | ポイント数、コメント数 | 未確認 | APIは公開されている。規約は未読 |
+| AI・開発 | はてなブックマーク テクノロジー人気エントリー | RSS | ブックマーク数（RSSに含まれる） | 利用可 | 規約にRSSの利用やAIの定めなし。無断での転売・再販は禁止 |
+| AI・開発 | Zenn トレンド | 公式RSS | 掲載順 | 利用可 | 規約にRSSやAIの定めなし。無断転載は禁止。2027年1月12日に改定予定なので読み直す |
+| AI・開発 | TechCrunch AI、The Verge AI | RSS | HNでの言及数 | 未確認 | TechCrunchはフィード内容の改変を禁止し、出典と記事へのリンクが必須。要約が改変にあたるおそれがある。The Vergeの規約は未読 |
 | AI・開発 | Anthropic 公式ニュース | — | — | 除外 | 公式RSSなし。HN・はてブ経由で拾う |
-| AI・開発 | OpenAI News、Google AI ブログ | 公式RSS | 公式発表であること | 利用可 | OpenAIのフィードは日付順でない場合があるため、公開日で並べ直す |
-| IT | Publickey | RSS | はてブ数で補う | 利用可 |  |
-| IT | ITmedia NEWS | RSS | はてブ数で補う | 利用可 |  |
-| 経済・ビジネス | はてなブックマーク 政治と経済 人気エントリー | RSS | ブックマーク数（RSSに含まれる） | 利用可 |  |
-| 経済・ビジネス | 朝日新聞デジタル 経済・マネー | RSS | 複数ソースでの重複掲載数 | 利用可 | 見出しと要旨のみ使う |
-| 経済・ビジネス | NHK | — | — | 除外 | 2025年10月のNHK ONE移行後、ニュース閲覧に受信契約が必要 |
-| 経済・ビジネス | 日経 | — | — | 除外 | 公開RSSが見つからない。記事ははてブ経由で拾う |
-| 経済・ビジネス | NewsPicks | — | — | 除外 | 公式RSS・APIが見つからず、一部はログインが必要。スクレイピングはしない。話題の記事ははてブ経由で拾う |
-| 金融 | 日本銀行 | 公式RSS | 公式発表であること | 利用可 |  |
-| 金融 | 金融庁 | 公式RSS（新着情報） | 公式発表であること | 利用可 |  |
+| AI・開発 | OpenAI News、Google AI ブログ | 公式RSS | 公式発表であること | 未確認 | 規約は未読。OpenAIのフィードは日付順でない場合があるため、公開日で並べ直す |
+| IT | Publickey | RSS | はてブ数で補う | 未確認 | 規約は未読 |
+| IT、経済・ビジネス | ビジネス+IT 最新ニュース | 公式RSS | はてブ数で補う | 利用可 | セキュリティの事件・事故や企業の買収・提携を拾う。話題ごとにコーナーを振り分ける。規約は FinTech Journal と同じ |
+| IT | JPCERT/CC | 公式RSS | 公式発表であること | 利用可 | 脆弱性の注意喚起。出典・文書名・URLを書けば引用は自由。フィードはほぼ見出しのみなので、見出しにない内容は台本に書かない |
+| IT | ITmedia NEWS | RSS | はてブ数で補う | 除外 | RSS専用の利用条件で、翻案や一部の削除を含む改変を禁止。アプリに組み込む場合は事前の問い合わせが必要 |
+| IT | Security NEXT | RSS | はてブ数で補う | 除外 | 無断の複製・改変を禁止し、RSSの案内もサイトにない。ビジネス+IT と JPCERT/CC で代える |
+| 経済・ビジネス | はてなブックマーク 政治と経済 人気エントリー | RSS | ブックマーク数（RSSに含まれる） | 利用可 | テクノロジーと同じ規約 |
+| 経済・ビジネス | ビジネス+IT Hot Topics | 公式RSS | はてブ数で補う | 利用可 | 企業戦略や業界の解説。最新ニュース・FinTech Journal と同じ運営なので、注目度の計算では1つの情報源として数える |
+| 経済・ビジネス | 朝日新聞デジタル 経済・マネー | RSS | 複数ソースでの重複掲載数 | 除外 | 規約の第10条で、書面の許可がないロボット等での収集・解析と、編集・加工・翻案を禁止 |
+| 経済・ビジネス | NHK | — | — | 除外 | 2025年10月のNHK ONE移行後、ニュース閲覧に受信契約が必要。はてブ経由の記事もドメインで除外 |
+| 経済・ビジネス | 日経 | — | — | 除外 | 公開RSSが見つからない。規約も未確認のため、はてブ経由の記事もドメインで除外 |
+| 経済・ビジネス | NewsPicks | — | — | 除外 | 公式RSS・APIが見つからず、一部はログインが必要。スクレイピングはしない。規約も未確認のため、はてブ経由の記事もドメインで除外 |
+| 金融 | 日本銀行 | 公式RSS | 公式発表であること | 除外 | 許可のない加工を禁止し、要約が当たるおそれがある。政策決定などは、ほかの情報源の記事で拾う |
+| 金融 | 金融庁 | 公式RSS（新着情報） | 公式発表であること | 利用可 | 公共データ利用規約（PDL1.0）。出典と、加工したことを書く。見出しのみなので短く触れるだけにする |
+| 金融 | FinTech Journal | 公式RSS | はてブ数で補う | 利用可 | 金融コーナーの中心。規約にRSSやAIの定めなし。転載は事前連絡が必要。MVPから使う |
 | 金融 | 為替・株価指数の前日終値 | 市場データAPI | 前日比の大きさ | 除外 | 数値APIは使わないと決定。株価・為替の動きはニュース記事に書かれた範囲で伝える |
-| 海外 | BBC Business | RSS | 複数ソースでの重複掲載数 | 利用可 |  |
-| 海外 | The Guardian | Open Platform API | 複数ソースでの重複掲載数 | 利用可 | 無料の開発者キーは非商用・1日500回まで |
+| 海外 | 欧州委員会 プレスリリース | 公式RSS | 公式発表であること | 利用可 | CC BY 4.0。出典と、要約したことを詳細テキストに書く。第三者の著作物は対象外 |
+| 海外 | FRB（米連邦準備制度理事会） | 公式RSS | 公式発表であること | 利用可 | 原則パブリックドメイン。出典を書く。発表がない日も多い |
+| 海外 | ECB（欧州中央銀行） | 公式RSS | 公式発表であること | 利用可 | 出典と、変更したことを書く。著者名のある論文は対象外。見出しのみなので短く触れるだけにする |
+| 海外 | VOA（米国の政府系放送） | 公式RSS | 複数ソースでの重複掲載数 | 利用可 | 条件つき。VOAが独自に制作した記事だけがパブリックドメインなので、著者が VOA News の記事に絞る。台本で出典を読み上げる。P4-1で追加 |
+| 海外 | BBC Business | RSS | 複数ソースでの重複掲載数 | 除外 | 規約の8(a)でコンテンツの利用やコンピューター解析に許可が必要。15(a)でRSSからのメタデータの抜き出しも禁止 |
+| 海外 | The Guardian | Open Platform API | 複数ソースでの重複掲載数 | 除外 | 規約の6(g)で、AIを使った文章の生成と自動プログラムでの利用を禁止。RSSも対象 |
 
 確認元：[Hacker News API](https://github.com/HackerNews/API)、[Zenn のRSS](https://zenn.dev/zenn/articles/zenn-feed-rss)、[AI企業のフィード一覧](https://feeder.co/knowledge-base/rss-content/ai-news-rss-feeds/)、[Google AI ブログのRSS](https://blog.google/technology/ai/rss/)、[日本銀行](https://www.boj.or.jp/about/abouthp.htm)、[金融庁](https://www.fsa.go.jp/kouhou/rss.html)、[APIVerve Stock Index](https://apiverve.com/marketplace/stockindex)、[FCS API](https://developer.fcsapi.com/blog/fcs-api-review-2026-best-free-forex-crypto-stock-data-api)、[BBC のフィード一覧](https://feeder.co/ja/knowledge-base/rss-content/bbc-rss-feeds/)、[TechCrunch・The Verge のフィード一覧](https://feeder.co/ja/knowledge-base/rss-content/tech-news-rss-feeds/)、[Guardian API の制限](https://docs.airbyte.com/integrations/sources/the-guardian-api.md)、[NHK ONE の有料化](https://www.itmedia.co.jp/mobile/spv/2510/08/news116.html)
+
+読んだ利用規約：[はてな](https://policies.hatena.ne.jp/rule)、[Zenn](https://zenn.dev/terms)、[ITmedia](https://www.itmedia.co.jp/info/rule/)、[ビジネス+IT（FinTech Journal）](https://www.sbbit.jp/article/info/access)、[Security NEXT](https://www.security-next.com/copyright)、[TechCrunch のRSS](https://techcrunch.com/rss-terms-of-use)
+
+追加で読んだ利用規約：[The Guardian Open Platform](https://www.theguardian.com/open-platform/terms-and-conditions)、[BBC](https://www.bbc.co.uk/usingthebbc/terms-of-use/)、[朝日新聞デジタル（非会員用）](https://digital.asahi.com/info/guide/index09_10.html)、[欧州委員会](https://commission.europa.eu/legal-notice_en)、[FRB](https://www.federalreserve.gov/disclaimer.htm)
+
+情報源の見直しで読んだ規約：[ITmedia のRSS利用条件](https://corp.itmedia.co.jp/media/rss_condition/)、[JPCERT/CC](https://www.jpcert.or.jp/guide.html)、[ビジネス+IT のRSS一覧](https://www.sbbit.jp/article/info/feed)
+
+金融・海外の見直しで読んだ規約：[日本銀行](https://www.boj.or.jp/about/copyright.htm)、[金融庁](https://www.fsa.go.jp/rules/index.html)、[ECB](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html)、[VOA](https://www.voanews.com/terms-use-and-privacy-notice)
 
 ## 未決事項
 
@@ -228,5 +245,4 @@
 - [x] TTS：Chirp 3: HD を第一候補に決定（日本語の声は試聴して選ぶ）
 - [x] 分野ごとの配分（例：AI・開発とITで40%、経済・ビジネス・金融で40%、海外で20%）
 - [ ] 具体的な情報源リスト（RSS・API の利用規約の確認を含む）
-
-* [x] 既存システムの活用：外部の既存サービスを使う方針に決定。どの機能をどのサービスに任せるかは設計で決める
+- [x] 既存システムの活用：外部の既存サービスを使う方針に決定。どの機能をどのサービスに任せるかは設計で決める
