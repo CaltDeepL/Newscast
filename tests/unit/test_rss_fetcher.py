@@ -111,6 +111,31 @@ class TestParsing:
         articles = fetcher(serve(xml)).fetch(ZENN)
         assert len(articles[0].summary) == SETTINGS.summary_max_chars
 
+    def test_body_only_rss_item_gets_empty_summary(self) -> None:
+        """description がなく content:encoded だけの item は、本文を要旨にせず空にする"""
+        xml = (
+            '<?xml version="1.0"?><rss version="2.0" '
+            'xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>t</title>'
+            "<item><title>本文だけ</title><link>https://example.test/x</link>"
+            "<content:encoded>&lt;p&gt;SECRET-BODY-TEXT&lt;/p&gt;</content:encoded>"
+            "<pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>"
+        ).encode()
+        articles = fetcher(serve(xml)).fetch(ZENN)
+        assert [a.summary for a in articles] == [""]
+
+    def test_body_only_atom_entry_gets_empty_summary(self) -> None:
+        """summary がなく content だけの Atom entry は、本文を要旨にせず空にする"""
+        xml = (
+            '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>t</title>'
+            "<id>tag:example.test,2026:f</id><updated>2026-12-21T15:00:00Z</updated>"
+            '<entry><title>本文だけ</title><link rel="alternate" href="https://example.test/x"/>'
+            "<id>tag:example.test,2026:x</id><published>2026-12-21T15:00:00Z</published>"
+            '<updated>2026-12-21T15:00:00Z</updated><content type="html">'
+            "&lt;p&gt;SECRET-BODY-TEXT&lt;/p&gt;</content></entry></feed>"
+        ).encode()
+        articles = fetcher(serve(xml)).fetch(PUBLICKEY)
+        assert [a.summary for a in articles] == [""]
+
 
 class TestFailures:
     @pytest.mark.parametrize("status", [404, 500, 503])

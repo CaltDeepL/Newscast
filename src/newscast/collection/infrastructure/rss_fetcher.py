@@ -91,7 +91,7 @@ class RssFetcher:
             return Article(
                 source_id=source.id,
                 title=title,
-                summary=clean_summary(entry.get("summary") or "", self._settings.summary_max_chars),
+                summary=clean_summary(_summary_text(entry), self._settings.summary_max_chars),
                 url=link,
                 published_at=published_at,
                 position=position,
@@ -101,7 +101,19 @@ class RssFetcher:
             return None
 
 
+def _summary_text(entry: Any) -> str:
+    """要旨の元になる文字列。本文（content:encoded・Atom の content）は使わない。
+
+    description や summary がなく本文だけの記事では、feedparser が本文を summary に入れる。
+    summary が本文と同じ値なら、要旨は空にする（記事は残す）。
+    """
+    summary: str = entry.get("summary") or ""
+    bodies = {c.get("value") for c in entry.get("content") or []}
+    return "" if summary in bodies else summary
+
+
 def _published_at(entry: Any) -> datetime | None:
+    """公開日時。なければ更新日時で代える（はてブの dc:date は feedparser では更新日時に入る）。"""
     parsed: struct_time | None = entry.get("published_parsed") or entry.get("updated_parsed")
     if parsed is None:
         return None
