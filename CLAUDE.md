@@ -40,6 +40,9 @@
 | 詳細テキスト | ShowNotes | トピックごとの要約と出典リンク |
 | チャプター | Chapter | mp3 に埋め込む目次（ID3 CHAP） |
 | エピソード | Episode | 1 日 1 本の配信単位 |
+| 実行ログ | RunLog | 1 回分の実行結果（run.json）。段ごとの成否・件数・時間・使用量だけを持つ |
+| 段の実行結果 | StageLog | RunLog の中の、段（Stage）1 つ分の記録 |
+| 段 | Stage | 収集・編成・台本・音声化・配信の 5 つ（collection / curation / scripting / synthesis / publishing） |
 
 ## アーキテクチャのルール
 
