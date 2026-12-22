@@ -13,7 +13,6 @@ from newscast.collection.domain import (
     AllSourcesFailedError,
     ArticleFetcher,
     CollectionSettings,
-    FetchError,
     FetchResult,
     Source,
     filter_recent,
@@ -45,7 +44,9 @@ def collect(
     def fetch_one(source: Source) -> list[Article] | None:
         try:
             return fetcher.fetch(source)
-        except FetchError:
+        except (
+            Exception
+        ):  # 想定外の例外も 1 件の失敗として数える。文言は URL を含みうるので残さない
             return None
 
     with ThreadPoolExecutor(max_workers=min(_MAX_WORKERS, max(1, len(sources)))) as pool:

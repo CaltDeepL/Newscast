@@ -128,3 +128,34 @@ def test_logs_have_counts_only(
     assert "secret" not in caplog.text
     assert "example.test" not in caplog.text
     assert "1/2" in caplog.text  # 成功した情報源の数 / 全体
+
+
+def test_unexpected_exception_counts_as_failure_and_is_not_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """想定外の例外も、その情報源の失敗として数えて続ける（文言はログに出さない）"""
+    sources = [source("a"), source("b")]
+    fetcher = FakeArticleFetcher(
+        {"a": RuntimeError("https://secret-a.example.test/feed で想定外"), "b": [article("b", 1)]}
+    )
+    writer = FakeArticleWriter()
+
+    with caplog.at_level(logging.DEBUG):
+        result = collect(sources, fetcher, writer, SETTINGS, NOW)
+
+    assert result.failed_source_ids == ["a"]
+    assert [a.source_id for a in result.articles] == ["b"]
+    assert "secret" not in caplog.text
+    assert "example.test" not in caplog.text
+
+
+def test_all_unexpected_exceptions_raise_all_sources_failed() -> None:
+    """全件が想定外の例外でも、段の失敗として扱い、何も書かない"""
+    sources = [source("a"), source("b")]
+    fetcher = FakeArticleFetcher({"a": RuntimeError("x"), "b": ValueError("y")})
+    writer = FakeArticleWriter()
+
+    with pytest.raises(AllSourcesFailedError):
+        collect(sources, fetcher, writer, SETTINGS, NOW)
+
+    assert writer.written == []
