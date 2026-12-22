@@ -1,0 +1,23 @@
+# 収集の設定。情報源を足す・消すときは、このファイルだけを直す（コードは直さない）。
+#
+# collection.window_hours      実行時刻から遡って通す時間
+# collection.summary_max_chars 要旨の最大文字数
+# sources[].metrics            指標名: フィードの項目名（指標がなければ省く）
+collection:
+  window_hours: 24
+  summary_max_chars: 200
+
+sources:
+  - id: hatena-it
+    name: はてなブックマーク テクノロジー人気エントリー
+    url: https://b.hatena.ne.jp/hotentry/it.rss
+    metrics:
+      bookmarks: hatena_bookmarkcount
+
+  - id: zenn-trend
+    name: Zenn トレンド
+    url: https://zenn.dev/feed
+
+  - id: publickey
+    name: Publickey
+    url: https://www.publickey1.jp/atom.xml
