@@ -59,3 +59,16 @@ def test_whitespace_only_text_is_rejected(text: str) -> None:
 def test_text_is_kept_as_given() -> None:
     """前後に空白のある原稿は、そのまま保つ（勝手に削らない）"""
     assert segment(text=" 原稿 \n").text == " 原稿 \n"
+
+
+@pytest.mark.parametrize("field", ["id", "name"])
+def test_corner_own_style_names_are_not_accepted_on_a_segment(field: str) -> None:
+    """Segment はコーナーを参照する型なので corner id・corner name を使い、id・name は受け付けない"""
+    data: dict[str, object] = {
+        "corner_id": "ai-dev",
+        "corner_name": "AI・開発",
+        "text": "原稿",
+        field: "x",
+    }
+    with pytest.raises(ValidationError):
+        Segment.model_validate(data)
