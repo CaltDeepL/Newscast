@@ -1,0 +1,34 @@
+# 編成の設定。重み・枠・尺・加点・しきい値・コーナーの情報源を変えるときは、このファイルだけを直す。
+# 値は仮。1 週間聴いてから調整する。
+#
+# scoring.weights            指標名: 重み。各指標を情報源内の順位（0〜1）に変えて、重みで平均する。
+#                            position は掲載順（予約された指標名）。それ以外は sources.yaml の
+#                            metrics の名前。重みのない指標は使わない
+# scoring.multi_source_bonus 複数の情報源に載ったトピックへの加点（2 つ目以降の情報源 1 つにつき）
+# dedup.title_similarity_threshold
+#                            見出しの類似度（0〜1）がこの値以上なら同じトピックにまとめる
+# corners                    並びの順が、同点のときの優先順（コーナーをまたぐトピックの所属）
+#   slots                    選ぶトピック数の上限
+#   minutes                  設定した尺。選ばれた数が枠より少ないと、この尺を比例して縮める
+#   source_ids               sources.yaml の id。同じ id を 2 つのコーナーに書かない
+scoring:
+  weights:
+    position: 1.0
+    bookmarks: 1.0
+  multi_source_bonus: 0.5
+
+dedup:
+  title_similarity_threshold: 0.85
+
+corners:
+  - id: ai-dev
+    name: AI・開発
+    minutes: 5
+    slots: 3
+    source_ids: [zenn-trend, publickey]
+
+  - id: it
+    name: IT
+    minutes: 25
+    slots: 15
+    source_ids: [hatena-it]
