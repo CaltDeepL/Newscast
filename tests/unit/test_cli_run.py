@@ -1,4 +1,4 @@
-"""newscast run --from collection の通し（ネットワークは MockTransport、時刻は固定）。"""
+"""newscast run の通し（ネットワークは MockTransport、時刻は固定）。収集 → 編成の順に走る。"""
 
 from __future__ import annotations
 
@@ -33,6 +33,17 @@ sources:
     url: https://publickey.feeds.example.test/atom.xml
 """
 
+LINEUP = """\
+scoring:
+  weights: {position: 1.0, bookmarks: 1.0}
+  multi_source_bonus: 0.5
+dedup:
+  title_similarity_threshold: 0.85
+corners:
+  - {id: ai-dev, name: AI・開発, minutes: 5, slots: 3, source_ids: [zenn-trend, publickey]}
+  - {id: it, name: IT, minutes: 25, slots: 15, source_ids: [hatena-it]}
+"""
+
 FILES = {
     "hatena.feeds.example.test": "hatena_it.xml",
     "zenn.feeds.example.test": "zenn.xml",
@@ -62,18 +73,26 @@ def run(
     config_path: Path,
     failing: set[str] | None = None,
     argv: list[str] | None = None,
+    lineup: str = LINEUP,
 ) -> int:
+    lineup_path = tmp_path / "lineup.yaml"
+    lineup_path.write_text(lineup, encoding="utf-8")
     return main(
         argv or ["run", "--from", "collection", "--date", "2026-12-22"],
         now=lambda: NOW,
         transport=transport(failing or set()),
         config_path=config_path,
+        lineup_config_path=lineup_path,
         runs_root=tmp_path / "runs",
     )
 
 
 def articles_file(tmp_path: Path) -> Path:
     return tmp_path / "runs" / "2026-12-22" / "articles.json"
+
+
+def lineup_file(tmp_path: Path) -> Path:
+    return tmp_path / "runs" / "2026-12-22" / "lineup.json"
 
 
 def test_success_writes_articles_json_and_returns_0(tmp_path: Path, config_path: Path) -> None:
@@ -123,11 +142,53 @@ def test_bad_date_is_an_argument_error(tmp_path: Path, config_path: Path) -> Non
     assert info.value.code == 2
 
 
-def test_only_collection_stage_is_selectable(tmp_path: Path, config_path: Path) -> None:
-    """collection 以外の段はまだ選べない"""
+def test_unknown_stage_is_an_argument_error(tmp_path: Path, config_path: Path) -> None:
+    """存在しない段は選べない"""
     with pytest.raises(SystemExit) as info:
-        run(tmp_path, config_path, argv=["run", "--from", "curation", "--date", "2026-12-22"])
+        run(tmp_path, config_path, argv=["run", "--from", "scripting", "--date", "2026-12-22"])
     assert info.value.code == 2
+
+
+def test_from_collection_also_runs_curation(tmp_path: Path, config_path: Path) -> None:
+    """collection から始めると、編成まで続けて lineup.json を書く"""
+    assert run(tmp_path, config_path) == 0
+
+    data = json.loads(lineup_file(tmp_path).read_text(encoding="utf-8"))
+    assert [c["id"] for c in data["corners"]] == ["ai-dev", "it"]
+    assert all(len(c["topics"]) <= c["slots"] for c in data["corners"])
+    assert sum(len(c["topics"]) for c in data["corners"]) > 0
+
+
+def test_from_curation_uses_existing_articles_without_network(
+    tmp_path: Path, config_path: Path
+) -> None:
+    """curation から始めると収集せず、既存の articles.json から lineup.json を作る"""
+    assert run(tmp_path, config_path) == 0
+    lineup_file(tmp_path).unlink()
+
+    argv = ["run", "--from", "curation", "--date", "2026-12-22"]
+    assert run(tmp_path, config_path, failing=set(FILES), argv=argv) == 0  # 全件失敗でも関係ない
+    assert lineup_file(tmp_path).exists()
+
+
+def test_curation_without_articles_returns_1(tmp_path: Path, config_path: Path) -> None:
+    """articles.json がなければ、編成は 1 を返して lineup.json を書かない"""
+    argv = ["run", "--from", "curation", "--date", "2026-12-22"]
+    assert run(tmp_path, config_path, argv=argv) == 1
+    assert not lineup_file(tmp_path).exists()
+
+
+def test_collection_failure_stops_before_curation(tmp_path: Path, config_path: Path) -> None:
+    """収集が全件失敗したら編成は走らない"""
+    assert run(tmp_path, config_path, failing=set(FILES)) == 1
+    assert not lineup_file(tmp_path).exists()
+
+
+def test_lineup_with_unknown_source_returns_1(tmp_path: Path, config_path: Path) -> None:
+    """lineup.yaml に sources.yaml にない情報源 id があると、編成は 1 を返す"""
+    bad = LINEUP.replace("hatena-it]", "no-such-source]")
+    assert run(tmp_path, config_path, lineup=bad) == 1
+    assert not lineup_file(tmp_path).exists()
 
 
 @pytest.mark.parametrize("failing", [set(), {"zenn.feeds.example.test"}, set(FILES)])
