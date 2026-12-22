@@ -1,0 +1,22 @@
+# 承認フィクスチャ専用の編成設定。config/lineup.yaml の調整に影響されないよう、値を分けて持つ。
+scoring:
+  weights:
+    position: 1.0
+    bookmarks: 1.0
+  multi_source_bonus: 0.5
+
+dedup:
+  title_similarity_threshold: 0.85
+
+corners:
+  - id: ai-dev
+    name: AI・開発
+    minutes: 5
+    slots: 3
+    source_ids: [zenn-trend, publickey]
+
+  - id: it
+    name: IT
+    minutes: 25
+    slots: 5
+    source_ids: [hatena-it]

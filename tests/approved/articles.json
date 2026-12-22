@@ -1,0 +1,144 @@
+[
+  {
+    "source_id": "hatena-it",
+    "title": "主要ブラウザに重大な脆弱性、更新を呼びかけ",
+    "summary": "合成の要旨です。",
+    "url": "https://news.example.test/browser-vuln",
+    "published_at": "2026-12-21T03:00:00Z",
+    "position": 1,
+    "metrics": {
+      "bookmarks": 900
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "Rust 2.0 の移行ガイドが公開",
+    "summary": "合成の要旨です。",
+    "url": "https://dev.example.test/rust-2-migration",
+    "published_at": "2026-12-21T04:00:00Z",
+    "position": 2,
+    "metrics": {
+      "bookmarks": 1200
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "大手クラウドで大規模障害、原因は設定ミス",
+    "summary": "合成の要旨です。",
+    "url": "https://tech.example.test/cloud-outage",
+    "published_at": "2026-12-21T05:00:00Z",
+    "position": 3,
+    "metrics": {
+      "bookmarks": 300
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "Go 1.30 がリリース、並列処理を改善",
+    "summary": "合成の要旨です。",
+    "url": "https://dev.example.test/go-1-30",
+    "published_at": "2026-12-21T06:00:00Z",
+    "position": 4,
+    "metrics": {
+      "bookmarks": 300
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "オープンソースのエディタが 10 周年",
+    "summary": "合成の要旨です。",
+    "url": "https://oss.example.test/editor-10th",
+    "published_at": "2026-12-21T07:00:00Z",
+    "position": 5,
+    "metrics": {
+      "bookmarks": 150
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "Rust 2.0 移行ガイドが公開される",
+    "summary": "合成の要旨です。",
+    "url": "https://blog.example.test/rust-2-guide-published",
+    "published_at": "2026-12-21T08:00:00Z",
+    "position": 6,
+    "metrics": {
+      "bookmarks": 1000
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "新しい CSS 仕様のドラフトが公開",
+    "summary": "合成の要旨です。",
+    "url": "https://web.example.test/css-draft",
+    "published_at": "2026-12-21T09:00:00Z",
+    "position": 7,
+    "metrics": {
+      "bookmarks": 40
+    }
+  },
+  {
+    "source_id": "hatena-it",
+    "title": "電子書籍サービスが価格改定を発表",
+    "summary": "合成の要旨です。",
+    "url": "https://books.example.test/price-change",
+    "published_at": "2026-12-21T10:00:00Z",
+    "position": 8,
+    "metrics": {
+      "bookmarks": 40
+    }
+  },
+  {
+    "source_id": "zenn-trend",
+    "title": "Claude 5 の新機能まとめ",
+    "summary": "合成の要旨です。",
+    "url": "https://zenn.example.test/claude-5-features",
+    "published_at": "2026-12-21T02:00:00Z",
+    "position": 1,
+    "metrics": {}
+  },
+  {
+    "source_id": "zenn-trend",
+    "title": "Next.js でフォームを作る実践ガイド",
+    "summary": "合成の要旨です。",
+    "url": "https://zenn.example.test/nextjs-forms",
+    "published_at": "2026-12-21T01:00:00Z",
+    "position": 2,
+    "metrics": {}
+  },
+  {
+    "source_id": "publickey",
+    "title": "Claude 5 の新機能まとめ（解説）",
+    "summary": "合成の要旨です。",
+    "url": "https://www.publickey.example.test/claude-5/",
+    "published_at": "2026-12-21T11:00:00Z",
+    "position": 1,
+    "metrics": {}
+  },
+  {
+    "source_id": "publickey",
+    "title": "ブラウザ脆弱性の技術的な背景を読み解く",
+    "summary": "合成の要旨です。",
+    "url": "https://www.news.example.test/browser-vuln/?utm_source=publickey",
+    "published_at": "2026-12-21T12:00:00Z",
+    "position": 2,
+    "metrics": {}
+  },
+  {
+    "source_id": "publickey",
+    "title": "クラウド障害の postmortem を読む",
+    "summary": "合成の要旨です。",
+    "url": "https://tech.example.test/cloud-outage?utm_medium=rss",
+    "published_at": "2026-12-21T13:00:00Z",
+    "position": 3,
+    "metrics": {}
+  },
+  {
+    "source_id": "other-source",
+    "title": "どのコーナーにも属さない情報源の記事",
+    "summary": "合成の要旨です。",
+    "url": "https://other.example.test/x",
+    "published_at": "2026-12-21T14:00:00Z",
+    "position": 1,
+    "metrics": {}
+  }
+]
